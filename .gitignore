@@ -43,3 +43,8 @@ Network Trash Folder
 Temporary Items
 .apdisk
 __MACOSX
+
+# Ignore test notifications stored in server test
+/tests/store/*
+!/tests/store/.gitkeep
+
