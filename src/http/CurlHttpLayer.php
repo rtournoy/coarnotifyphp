@@ -28,9 +28,7 @@ class CurlHttpLayer implements HttpLayer
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
         curl_setopt($ch, CURLOPT_POST, true);
         curl_setopt($ch, CURLOPT_POSTFIELDS, $data);
-        curl_setopt($ch, CURLOPT_HTTPHEADER, array_merge([
-            'Content-Type: application/json',
-        ], $headers));
+        curl_setopt($ch, CURLOPT_HTTPHEADER, $this->prepareHeaders($headers));
         curl_setopt($ch, CURLOPT_HEADER, true);
 
         $response = curl_exec($ch);
@@ -63,7 +61,7 @@ class CurlHttpLayer implements HttpLayer
         $ch = curl_init($url);
 
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-        curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
+        curl_setopt($ch, CURLOPT_HTTPHEADER, $this->prepareHeaders($headers));
         curl_setopt($ch, CURLOPT_HEADER, true);
 
         $response = curl_exec($ch);
@@ -93,5 +91,33 @@ class CurlHttpLayer implements HttpLayer
             }
         }
         return $headers;
+    }
+
+    private function prepareHeaders(?array $headers): array
+    {
+        $flatHeaders = [];
+        $hasContentType = false;
+
+        if ($headers !== null) {
+            foreach ($headers as $key => $value) {
+                if (is_numeric($key)) {
+                    $flatHeaders[] = $value;
+                    if (stripos($value, 'Content-Type:') === 0) {
+                        $hasContentType = true;
+                    }
+                } else {
+                    $flatHeaders[] = "$key: $value";
+                    if (strcasecmp($key, 'Content-Type') === 0) {
+                        $hasContentType = true;
+                    }
+                }
+            }
+        }
+
+        if (!$hasContentType) {
+            $flatHeaders[] = 'Content-Type: application/json';
+        }
+
+        return $flatHeaders;
     }
 }
